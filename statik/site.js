@@ -4,8 +4,8 @@
   let touched = false;
   const weigh = (k) => { scale.dataset.olcut = k; scale.querySelectorAll('[data-olcut-sec]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.olcutSec === k))); scale.querySelector('.t-s').hidden = k !== 'siparis'; scale.querySelector('.t-g').hidden = k !== 'gelir'; };
   scale.addEventListener('click', (e) => { const b = e.target.closest('[data-olcut-sec]'); if (b) { touched = true; weigh(b.dataset.olcutSec); } });
-  // Açılışta bir kez: önce siparişe göre tartar, sonra gelire geçince terazi döner.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { weigh('siparis'); setTimeout(() => { if (!touched) weigh('gelir'); }, 2600); }
+  // Bir kez: önce siparişe göre tartar, terazi ekrana girince gelire geçer ve öbür kefe ağır basar.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { weigh('siparis'); const o = new IntersectionObserver(([x]) => { if (!x.isIntersecting) return; o.disconnect(); setTimeout(() => { if (!touched) weigh('gelir'); }, 1800); }, { threshold: 0.6 }); o.observe(scale.querySelector('.stage')); }
 
   const f = document.querySelector('[data-hesap]'), out = document.querySelector('.calc .out'), nf = new Intl.NumberFormat('tr-TR');
   const parse = (v) => Number(String(v).replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')), toV = (p) => { const v = 1000 * 500 ** (p / 100), s = 10 ** Math.max(2, Math.floor(Math.log10(v)) - 1); return Math.round(v / s) * s; }, toP = (v) => (Math.log(Math.max(1000, v) / 1000) / Math.log(500)) * 100;
